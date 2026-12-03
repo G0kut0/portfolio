@@ -94,14 +94,12 @@ HABILIDADES = [
 ]
 
 FORMACION = [
-    ("Universidad de Granada", "Grado en Física", "2025", "", "En curso."),
-    ("IES Santa Catalina de Alejandría (Jaén)", "Bachillerato", "", "2025",
+    ("Universidad de Granada", "Grado en Física", "sept. 2026", "", "En curso."),
+    ("IES Santa Catalina de Alejandría (Jaén)", "Bachillerato", "", "jun. 2026",
      "Mención por el TFB sobre transmisión láser de alta potencia (TLAP)."),
 ]
 
 LOGROS = [
-    ("Natación: 50 m libres", "Añade aquí tu marca personal.", "natacion", ""),
-    ("Natación: 100 m libres", "Objetivo: bajar de 1:00.", "natacion", ""),
     ("TFB defendido", "Trabajo fin de bachiller sobre TLAP.", "hitos", "2025"),
     ("Proyectos terminados", "Cyberdeck, juegos, simuladores y más.", "hitos", ""),
 ]
@@ -113,14 +111,15 @@ def seed_db(path, nombre_admin, password_hash):
     cur = con.cursor()
     if not cur.execute("SELECT 1 FROM perfil").fetchone():
         cur.execute(
-            "INSERT INTO perfil (id, nombre, titular, bio, ubicacion, email, github)"
-            " VALUES (1, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO perfil (id, nombre, titular, bio, ubicacion, email, github,"
+            " otra_red) VALUES (1, ?, ?, ?, ?, ?, ?, ?)",
             ("José Antonio",
              "Estudiante de Física en la UGR · Sistemas embebidos y desarrollo web",
              "Estudiante de Física, nadador de velocidad libre y aficionado al "
              "hardware (Arduino, Raspberry Pi). Me gusta construir cosas que "
-             "mezclan electrónica y software.",
-             "Granada", "tuweb@gmail.com", "https://github.com/"))
+             "mezclan electrónica y software. Fundador de la startup Gamma Estudio.",
+             "Granada", "contacto@gammaestudio.es", "https://github.com/G0kut0",
+             "https://gammaestudio.es"))
         cur.executemany(
             "INSERT INTO proyectos (titulo, descripcion_corta, descripcion_larga,"
             " tecnologias, categoria, repo_url, demo_url, imagen, fecha, destacado)"
