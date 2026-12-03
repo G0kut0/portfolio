@@ -245,6 +245,36 @@
   color: var(--apagado);
 }
 
+.selector-fecha {
+  margin-top: 0.8rem;
+}
+
+.selector-fecha[hidden] {
+  display: none;
+}
+
+.selector-fecha label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--apagado);
+}
+
+.selector-fecha select {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  color: var(--texto);
+  background: var(--superficie-2);
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+}
+
+.selector-fecha select:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+
 .deslizador {
   display: grid;
   grid-template-columns: 1fr auto;

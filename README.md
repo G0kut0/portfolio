@@ -84,6 +84,13 @@ Haz copia de vez en cuando de `instance/` (base de datos) y `uploads/` (archivos
 No actives nunca el modo debug (`--debug` o `FLASK_DEBUG=1`) en un servidor público:
 permite ejecutar código.
 
+## Datos de la calculadora TLAP
+
+La transmitancia de Tierra por fecha sale del NASA PSG (atmósfera MERRA-2, Granada) y está
+en `static/datos/transmitancia_tierra.json`. Para regenerarla (tarda unos minutos, es
+reanudable): `python3 herramientas/psg_transmitancia.py --desde 2025-12-15 --hasta 2026-11-15`
+(`--cada mes|semana|dia`).
+
 ## Diseño
 
 La dirección visual (fondo casi negro, jerarquía por grises, bordes finos, Inter con

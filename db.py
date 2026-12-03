@@ -100,7 +100,7 @@ FORMACION = [
 ]
 
 LOGROS = [
-    ("TFB defendido", "Trabajo fin de bachiller sobre TLAP.", "hitos", "2025"),
+    ("TFB defendido", "Trabajo fin de bachiller sobre TLAP.", "hitos", "2026"),
     ("Proyectos terminados", "Cyberdeck, juegos, simuladores y más.", "hitos", ""),
 ]
 

@@ -56,7 +56,7 @@
   const BANDAS = [{ n: 'InAlN', a: 200, b: 350 }, { n: 'InGaN', a: 400, b: 550 }, { n: 'GaAs', a: 800, b: 870 }];
   const LAM_MIN = 50, LAM_MAX = 2000, Y_MAX = 90;
   const POR_DEFECTO = { phi: 100, eqe: 0.85, rs: [0, 0.001, 0.01], corregir: true };
-  const estado = { esc: 'tierra', T: 298, phi: 100, eqe: 0.85, rs: [0, 0.001, 0.01], corregir: true, lam: null };
+  const estado = { esc: 'tierra', fecha: '', T: 298, phi: 100, eqe: 0.85, rs: [0, 0.001, 0.01], corregir: true, lam: null };
   let res = null, dims = null;
 
   const $ = function (id) { return document.getElementById(id); };
@@ -64,7 +64,14 @@
     return x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
   };
 
-  function transEn(esc, i) { return esc.trans ? esc.trans[i] : 1; }
+  // Curvas de Tierra por fecha (JSON del PSG). Vacío si no carga: queda la referencia.
+  const TRANS_FECHAS = {};
+  const NOTA_FECHA = 'Atmósfera terrestre de Granada ese día: NASA PSG, MERRA-2.';
+
+  function transEn(esc, i) {
+    if (esc === ESC.tierra && estado.fecha && TRANS_FECHAS[estado.fecha]) return TRANS_FECHAS[estado.fecha][i];
+    return esc.trans ? esc.trans[i] : 1;
+  }
 
   function calcular() {
     const e = ESC[estado.esc];
@@ -214,7 +221,9 @@
     $('out-temp').textContent = nf(estado.T, 0) + ' K';
     if (document.activeElement !== $('pot-num')) $('pot-num').value = estado.phi;
     $('out-eqe').textContent = nf(estado.eqe, 2);
-    $('nota-escenario').textContent = ESC[estado.esc].nota;
+    $('nota-escenario').textContent =
+      (estado.esc === 'tierra' && estado.fecha) ? NOTA_FECHA : ESC[estado.esc].nota;
+    $('bloque-fecha').hidden = !(estado.esc === 'tierra' && Object.keys(TRANS_FECHAS).length);
   }
 
   let pendiente = false;
@@ -286,6 +295,10 @@
       refrescar();
     });
   });
+  $('fecha').addEventListener('change', function (e) {
+    estado.fecha = e.target.value;
+    refrescar();
+  });
   $('temp').addEventListener('input', function (e) { estado.T = Number(e.target.value); refrescar(); });
   $('pot').addEventListener('input', function (e) { estado.phi = Number(e.target.value); refrescar(); });
   $('pot-num').addEventListener('input', function (e) {
@@ -341,6 +354,34 @@
   });
   $('tabla-cambios').innerHTML = tabla;
 
+  /* ---------- Fechas de Tierra: datos precalculados con el PSG ---------- */
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function etiquetaFecha(iso) {
+    const p = iso.split('-');
+    return Number(p[2]) + ' ' + MESES[Number(p[1]) - 1] + ' ' + p[0];
+  }
+
+  function cargarFechas() {
+    const url = $('fecha').getAttribute('data-url');
+    if (!url || typeof fetch === 'undefined') return;
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || d.lam0 !== WL0 || d.paso !== PASO || !d.fechas) return;
+      Object.keys(d.fechas).sort().forEach(function (iso) {
+        const v = d.fechas[iso];
+        if (!Array.isArray(v) || v.length !== N) return;
+        TRANS_FECHAS[iso] = v;
+        const o = document.createElement('option');
+        o.value = iso;
+        o.textContent = etiquetaFecha(iso);
+        $('fecha').appendChild(o);
+      });
+      refrescar(); // muestra u oculta el selector
+    }).catch(function () { /* sin datos: se queda la curva de referencia */ });
+  }
+
   /* ---------- Arranque ---------- */
   $('controles').addEventListener('submit', function (e) { e.preventDefault(); });
   if (typeof ResizeObserver !== 'undefined') {
@@ -349,4 +390,5 @@
     window.addEventListener('resize', function () { if (res) dibujar(); });
   }
   refrescar();
+  cargarFechas();
 })();

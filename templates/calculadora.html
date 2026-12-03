@@ -50,6 +50,12 @@
           <label><input type="radio" name="esc" value="luna"><span>Luna</span></label>
         </div>
         <p class="nota-escenario" id="nota-escenario"></p>
+        <div class="selector-fecha" id="bloque-fecha" hidden>
+          <label for="fecha">Fecha (atmósfera MERRA-2)</label>
+          <select id="fecha" data-url="{{ estatico('datos/transmitancia_tierra.json') }}">
+            <option value="">Referencia</option>
+          </select>
+        </div>
       </fieldset>
 
       <fieldset>
